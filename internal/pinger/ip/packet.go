@@ -76,12 +76,47 @@ func BuildPacket(
 }
 
 func (packet *Packet) Marshal() []byte {
-	//TODO: Implement me.
-	return nil
+	var data = make([]byte, packet.TotalLength)
+
+	data[0] = byte(packet.Version)<<4 | packet.IHL
+
+	data[1] = packet.DSCP<<6 | packet.ECN
+
+	data[2] = byte(packet.TotalLength >> 8)
+	data[3] = byte(packet.TotalLength)
+
+	data[4] = byte(packet.Identification >> 8)
+	data[5] = byte(packet.Identification)
+
+	data[6] = packet.Flags<<5 | byte(packet.FragmentOffset>>8)
+	data[7] = byte(packet.FragmentOffset)
+
+	data[8] = byte(packet.TTL)
+
+	data[9] = byte(packet.Protocol)
+
+	data[10] = byte(packet.Checksum >> 8)
+	data[11] = byte(packet.Checksum)
+
+	data[12] = byte(packet.SourceAddr >> 24)
+	data[13] = byte(packet.SourceAddr >> 16)
+	data[14] = byte(packet.SourceAddr >> 8)
+	data[15] = byte(packet.SourceAddr)
+
+	data[16] = byte(packet.DestinationAddr >> 24)
+	data[17] = byte(packet.DestinationAddr >> 16)
+	data[18] = byte(packet.DestinationAddr >> 8)
+	data[19] = byte(packet.DestinationAddr)
+
+	for i := uint16(packet.IHL) * 4; i < packet.TotalLength; i++ {
+		data[i] = packet.Payload[i-uint16(packet.IHL*4)]
+	}
+
+	return data
 }
 
 func Unmarshal(data []byte) *Packet {
-	//TODO(Ilyas): Implement validation
+	//TODO(Ilyas): Implement packet validation
 
 	var version = data[0] >> 4
 	var ihl = data[0] & 0xF
